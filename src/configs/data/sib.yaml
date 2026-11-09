@@ -1,0 +1,82 @@
+dataset_name: sib
+dim_coords: 3
+root_path: ${oc.env:PROJECT_ROOT}/dataset/sib
+prop: energy_diff
+num_targets: 1
+niggli: false
+primitive: false
+graph_method: crystalnn
+lattice_scale_method: scale_length
+preprocess_workers: 48
+readout: mean
+max_atoms: 48
+otf_graph: false
+eval_model_name: sib
+tolerance: 0.01
+
+use_space_group: false
+use_pos_index: false
+
+train_max_epochs: 8000
+early_stopping_patience: 100000
+teacher_forcing_max_epoch: 1500
+
+
+datamodule:
+  _target_: diffcsp.pl_data.datamodule.CrystDataModule
+
+  datasets:
+    train:
+      _target_: diffcsp.pl_data.dataset.CrystDataset
+      name: SIB energy_diff train
+      path: ${data.root_path}/train.csv
+      save_path: ${data.root_path}/train_ori.pt
+      prop: ${data.prop}
+      niggli: ${data.niggli}
+      primitive: ${data.primitive}
+      graph_method: ${data.graph_method}
+      tolerance: ${data.tolerance}
+      use_space_group: ${data.use_space_group}
+      use_pos_index: ${data.use_pos_index}
+      lattice_scale_method: ${data.lattice_scale_method}
+      preprocess_workers: ${data.preprocess_workers}
+
+    val:
+      - _target_: diffcsp.pl_data.dataset.CrystDataset
+        name: SIB energy_diff val
+        path: ${data.root_path}/val.csv
+        save_path: ${data.root_path}/val_ori.pt
+        prop: ${data.prop}
+        niggli: ${data.niggli}
+        primitive: ${data.primitive}
+        graph_method: ${data.graph_method}
+        tolerance: ${data.tolerance}
+        use_space_group: ${data.use_space_group}
+        use_pos_index: ${data.use_pos_index}
+        lattice_scale_method: ${data.lattice_scale_method}
+        preprocess_workers: ${data.preprocess_workers}
+
+    test:
+      - _target_: diffcsp.pl_data.dataset.CrystDataset
+        name: SIB energy_diff test
+        path: ${data.root_path}/test.csv
+        save_path: ${data.root_path}/test_ori.pt
+        prop: ${data.prop}
+        niggli: ${data.niggli}
+        primitive: ${data.primitive}
+        graph_method: ${data.graph_method}
+        tolerance: ${data.tolerance}
+        use_space_group: ${data.use_space_group}
+        use_pos_index: ${data.use_pos_index}
+        lattice_scale_method: ${data.lattice_scale_method}
+        preprocess_workers: ${data.preprocess_workers}
+
+  num_workers:
+    train: 8
+    val: 8
+    test: 8
+
+  batch_size:
+    train: 128
+    val: 256
+    test: 256

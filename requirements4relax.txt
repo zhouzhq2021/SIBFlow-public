@@ -1,0 +1,25 @@
+# Core
+numpy
+pandas
+scipy
+pyyaml
+joblib
+tqdm
+toolz
+torch==2.9.1
+submitit
+nequip==0.16.2
+e3nn
+hydra-core
+omegaconf
+torch_geometric
+wandb
+geoopt
+emmet-core==0.85.1
+
+# Materials / IO
+ase
+pymatgen
+
+# Install local package for imports like SIBFlow.* and utils.*
+-e .

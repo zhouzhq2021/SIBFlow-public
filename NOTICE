@@ -1,0 +1,25 @@
+SIBFlow NOTICE
+==============
+
+1) Ownership Of SIBFlow Modifications
+The modifications and additions made in this repository under the SIBFlow project are
+copyright (c) SIBFlow contributors.
+
+2) Upstream Attribution
+This repository includes files and code portions derived from upstream open-source work
+by Meta Platforms, Inc. and affiliates. Where such derived content exists, file-level
+headers indicate the upstream attribution.
+
+3) Licensing
+- This repository is distributed under the terms stated in `LICENSE`.
+- Upstream-derived portions remain subject to the applicable upstream copyright and
+  license notices for those portions.
+- Redistributors should preserve applicable copyright, license, and attribution notices.
+
+4) Scope Note
+At the time of writing, upstream-attributed portions are primarily in `scripts/`,
+`src/SIBFlow/`, and `src/utils/`, and are marked directly in the corresponding files.
+
+5) No Endorsement
+Upstream attribution is provided for compliance and provenance only, and does not imply
+endorsement by Meta Platforms, Inc. and affiliates.

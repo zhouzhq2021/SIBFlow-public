@@ -1,0 +1,124 @@
+# Baseline: hidden_dim=512, time_dim=256, num_layers=6
+core:
+  version: ${get_sibflow_version:}
+  tags:
+    - ${now:%Y-%m-%d}
+    - ablation_baseline
+
+logging:
+  val_check_interval: 10
+  wandb:
+    project: rfmcsp-${model.target_distribution}-${hydra:runtime.choices.data}
+    name: "no_niggil-baseline-h512t256l6-phys${model.use_physical_loss}-simplex_params-${now:%m%d%H%M}"
+    entity: null
+    log_model: True
+    mode: 'online'
+    group: baseline
+  wandb_watch:
+    log: gradients
+    log_freq: 500
+  lr_monitor:
+    logging_interval: step
+    log_momentum: False
+
+optim:
+  optimizer:
+    _target_: torch.optim.AdamW
+    lr: 0.0002
+    weight_decay: 0.01
+  lr_scheduler:
+    _target_: torch.optim.lr_scheduler.CosineAnnealingLR
+    T_max: ${data.train_max_epochs}
+    eta_min: 1e-6
+  interval: epoch
+  ema_decay: 0.999
+
+train:
+  deterministic: false
+  random_seed: 42
+  pl_trainer:
+    fast_dev_run: False
+    strategy: ddp
+    devices: 4 # first four visible GPUs; override on smaller machines
+    accelerator: gpu
+    precision: bf16
+    max_epochs: ${data.train_max_epochs}
+    accumulate_grad_batches: 4
+    num_sanity_val_steps: 1
+    gradient_clip_val: 1.0
+    gradient_clip_algorithm: norm
+    profiler: simple
+    log_every_n_steps: 5
+  monitor_metric: "val/loss"
+  monitor_metric_mode: min
+  early_stopping:
+    patience: 100  # 100 validation checks = 1000 epochs
+    verbose: True
+  model_checkpoints:
+    save_top_k: 1
+    verbose: False
+    save_last: False
+  every_n_epochs_checkpoint:
+    every_n_epochs: 250
+    save_top_k: -1
+    verbose: False
+    save_last: False
+
+val:
+  compute_nll: false
+
+test:
+  compute_nll: false
+  compute_loss: true
+
+integrate:
+  div_mode: rademacher
+  method: euler
+  num_steps: 1_000
+  normalize_loglik: True
+  inference_anneal_slope: 0.0
+  inference_anneal_offset: 0.0
+
+data:
+  datamodule:
+    num_workers:
+      train: 32
+      val: 32
+      test: 32
+    batch_size:
+      train: 64
+      val: 128
+      test: 128
+
+defaults:
+  - data: sib
+  - model: simplex_params
+  - vectorfield: rfm_cspnet
+  - hydra: standard
+  - _self_
+
+hydra:
+  job:
+    chdir: True
+
+base_distribution_from_data: False
+
+vectorfield:
+  edge_style: knn
+  max_neighbors: 24
+  cutoff: 7.0
+  use_log_map: false
+  hidden_dim: 512      # baseline
+  time_dim: 256        # baseline
+  num_layers: 6        # baseline
+
+model:
+  use_physical_loss: True
+  cost_phys: 1.0            # final physics loss weight
+  cost_phys_initial: 0.1     # initial physics loss weight
+  cost_phys_warmup_epochs: 1000  # linear ramp from initial to final
+  phys_delay_epochs: 2000       # delay before physics loss kicks in
+  target_r: 1.62
+  weight_r: 1.0             # R-parameter loss weight
+  target_distortion: 0.008
+  weight_distortion: 40.0        # distortion index loss weight
