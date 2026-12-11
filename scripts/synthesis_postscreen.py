@@ -170,7 +170,7 @@ def _estimate_ionic_radius(
 
 def _select_experiment_pool(
     df_ranked: pd.DataFrame,
-    max_exp_structures: int,
+    max_exp_structures: Optional[int],
     max_per_dominant_dopant: int,
 ) -> list[Any]:
     selected: list[Any] = []
@@ -181,9 +181,9 @@ def _select_experiment_pool(
             continue
         selected.append(idx)
         counts[dominant] += 1
-        if len(selected) >= max_exp_structures:
+        if max_exp_structures is not None and len(selected) >= max_exp_structures:
             break
-    if len(selected) < max_exp_structures:
+    if max_exp_structures is not None and len(selected) < max_exp_structures:
         for idx in df_ranked.index:
             if idx in selected:
                 continue
@@ -565,14 +565,15 @@ def main() -> None:
 
     hard_pass_ranked = df_scores[df_scores["hard_pass"]]
     exp_ranked = df_scores[df_scores["hard_pass_exp"]]
-    if args.max_exp_structures is None:
-        exp_indices = list(exp_ranked.index)
-    else:
-        exp_indices = _select_experiment_pool(
-            exp_ranked,
-            max_exp_structures=min(args.max_exp_structures, len(exp_ranked)),
-            max_per_dominant_dopant=args.max_per_dominant_dopant,
-        )
+    exp_indices = _select_experiment_pool(
+        exp_ranked,
+        max_exp_structures=(
+            min(args.max_exp_structures, len(exp_ranked))
+            if args.max_exp_structures is not None
+            else None
+        ),
+        max_per_dominant_dopant=args.max_per_dominant_dopant,
+    )
 
     if args.max_dft_structures is None:
         dft_indices = list(hard_pass_ranked.index)

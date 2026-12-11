@@ -145,7 +145,7 @@ def run(cfg: DictConfig) -> None:
 
     :param cfg: run configuration, defined by Hydra in /conf
     """
-    if cfg.train.deterministic:
+    if cfg.train.get("random_seed", None) is not None:
         seed_everything(cfg.train.random_seed)
 
     if cfg.train.pl_trainer.fast_dev_run:

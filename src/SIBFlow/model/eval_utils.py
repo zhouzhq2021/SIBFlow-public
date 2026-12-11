@@ -129,15 +129,39 @@ def load_cfg(
 ) -> DictConfig:
     from datetime import datetime
 
-    checkpoint = str(Path(checkpoint).resolve())
-    job_dir = get_job_directory(checkpoint)
+    checkpoint_path = Path(checkpoint).resolve()
 
     # Register 'now' resolver if not already registered
     if not OmegaConf.has_resolver("now"):
         OmegaConf.register_new_resolver("now", lambda x: datetime.now().strftime(x))
 
-    cfg = OmegaConf.load(os.path.join(job_dir, ".hydra/config.yaml"))
-    return cfg
+    try:
+        job_dir = get_job_directory(str(checkpoint_path))
+        hydra_cfg = Path(job_dir) / ".hydra" / "config.yaml"
+        if hydra_cfg.exists():
+            return OmegaConf.load(str(hydra_cfg))
+    except ValueError:
+        pass
+
+    for candidate in (
+        checkpoint_path.parent / "hparams.yaml",
+        checkpoint_path.parent.parent / "hparams.yaml",
+    ):
+        if candidate.exists():
+            cfg = OmegaConf.load(str(candidate))
+            if "cfg" in cfg and "model" not in cfg:
+                cfg = cfg.cfg
+            return cfg
+
+    ckpt = torch.load(str(checkpoint_path), map_location="cpu")
+    hyper_params = ckpt.get("hyper_parameters", {}) if isinstance(ckpt, dict) else {}
+    if isinstance(hyper_params, dict) and "cfg" in hyper_params:
+        cfg = hyper_params["cfg"]
+        return cfg if isinstance(cfg, DictConfig) else OmegaConf.create(cfg)
+
+    raise ValueError(
+        f"Failed to find hydra config, hparams.yaml, or embedded cfg for {checkpoint_path}"
+    )
 
 
 def load_model(

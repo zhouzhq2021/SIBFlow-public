@@ -2,11 +2,13 @@
 
 SIBFlow is a physics-guided Riemannian flow-matching framework for label-free generative design of O3-type layered oxide sodium-ion cathodes. A crystal is represented on the product of the atom-type simplex, the torus of fractional coordinates, and the lattice, and the vector field is learned by Riemannian flow matching with a CSPNet backbone. Differentiable crystallographic proxies of the interlayer spacing ratio \(R\) and the Baur octahedral distortion index \(D\) are evaluated on the one-step predicted flow endpoint and added to the training objective with fixed design targets \(R^* = 1.62\) and \(D^* = 0.008\), after a delayed guidance schedule, so the generative trajectory is steered without any electrochemical label. Reported structural \(R\) and \(D\) on relaxed or experimental cells use the conventional hard definitions. Sampling decodes a fixed Na\(_{12}\)TM\(_{12}\)O\(_{24}\) stoichiometry under an adaptive TM-species cap, applies geometric filters, pre-relaxes with the NequIP-OAM-XL universal potential, and ranks candidates by corrected \(E_{\mathrm{hull}}\) and a synthesis-priority score.
 
-Weights and data are not included in this repository; download them from [Models and data](#models-and-data).
+Weights and data are not included in this repository; see [Models and data](#models-and-data) for access instructions.
 
-### Code availability
+### Code and data availability
 
-The complete training, sampling, and screening code for SIBFlow is publicly available at [github.com/zhouzhq2021/SIBFlow-public](https://github.com/zhouzhq2021/SIBFlow-public).
+- **Code**: Publicly available at [github.com/zhouzhq2021/SIBFlow-public](https://github.com/zhouzhq2021/SIBFlow-public).
+- **Data and checkpoints (Figshare)**: Deposited on Figshare; available to peer reviewers via the private review link provided with the manuscript and will be made public upon publication.
+- **Data and checkpoints (Hugging Face)**: Also hosted on Hugging Face (`zhouzhongquan/SIBFlow` and `zhouzhongquan/SIBFlow-data`), where access can be requested on demand prior to publication.
 
 ---
 
@@ -43,7 +45,7 @@ pip install -r requirements4relax.txt
 
 ## Models and data
 
-Weights and data live in two Hugging Face repositories:
+Weights and data are deposited on Figshare (accessible to peer reviewers via the private review link provided with the manuscript, and public upon publication) and are also hosted in two Hugging Face repositories (access available upon request prior to publication):
 
 | Repository | Contents |
 |---|---|
@@ -51,6 +53,8 @@ Weights and data live in two Hugging Face repositories:
 | [zhouzhongquan/SIBFlow-data](https://huggingface.co/datasets/zhouzhongquan/SIBFlow-data) | Training and screening data |
 
 Each repository root contains a `SHA256SUMS` file; verify the download with `sha256sum -c SHA256SUMS`. On mainland China, prefix the commands below with `HF_ENDPOINT=https://hf-mirror.com` to use the mirror.
+
+When downloading from Hugging Face while access is on request, authenticate first (`huggingface-cli login` or set `HF_TOKEN`) after your access request is approved.
 
 ```bash
 huggingface-cli download zhouzhongquan/SIBFlow --local-dir /path/to/SIBFlow-weights
@@ -139,7 +143,7 @@ python scripts/prerelax.py \
   --debug
 ```
 
-**Step 3 — Screening** (`SIBFlow` environment). This pipeline computes the corrected energy above the Materials Project convex hull (MP2020 compatibility, evaluated with NequIP-OAM-XL), keeps one converged structure per reduced formula, screens against novelty versus the SIB and MP-20 reference sets plus hard chemical criteria, applies the synthesis-priority scoring with DFT/experiment pool splits, and generates VASP inputs:
+**Step 3 — Screening** (`SIBFlow` environment). This pipeline computes the corrected energy above the Materials Project convex hull (MP2020 compatibility, evaluated with NequIP-OAM-XL), keeps one converged structure per reduced formula, screens against novelty versus the SIB and MP-20 reference sets plus hard chemical criteria, applies the synthesis-priority scoring with DFT/experiment pool splits, and generates VASP inputs. `synthesis_postscreen.py` caps the experiment-priority pool at two candidates per dominant dopant (`--max_per_dominant_dopant 2`), and `dft_create_inputs.py` exports standard pymatgen `MPRelaxSet` VASP input templates for screened candidates (whereas final DFT+U voltage and CI-NEB calculations reported in the paper use the custom VASP settings detailed in the Supporting Information):
 
 ```bash
 conda activate SIBFlow
